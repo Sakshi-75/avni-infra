@@ -2,6 +2,44 @@
 
 Infrastructure setup for the Avni application using Docker Compose.
 
+## Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         Docker Host                              │
+│                                                                  │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │                    avni-frontend                        │    │
+│  │                  (Nginx + React App)                    │    │
+│  │                    Port: 6010                           │    │
+│  └──────────────────────┬──────────────────────────────────┘    │
+│                         │                                        │
+│                         │ HTTP Requests                          │
+│                         ▼                                        │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │                    avni-backend                         │    │
+│  │              (Spring Boot Application)                  │    │
+│  │                    Port: 8021                           │    │
+│  └──────────────────────┬──────────────────────────────────┘    │
+│                         │                                        │
+│                         │ JDBC Connection                        │
+│                         ▼                                        │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │                      avni-db                            │    │
+│  │                  (PostgreSQL 14)                        │    │
+│  │                    Port: 5432                           │    │
+│  │                                                         │    │
+│  │  Volume: postgres_data (persistent storage)            │    │
+│  │  Init: init-db.sql (schema setup)                      │    │
+│  └─────────────────────────────────────────────────────────┘    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+External Access:
+  User Browser → http://localhost:6010 → Frontend
+  API Calls → http://localhost:8021 → Backend
+```
+
 ## Prerequisites
 
 - Docker
