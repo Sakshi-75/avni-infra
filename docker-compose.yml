@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14
+    container_name: avni-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: openchs
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: openchs
+    volumes:
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openchs"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ghcr.io/sakshi-75/avni-server/avni-backend:latest
+    container_name: avni-backend
+    ports:
+      - "8021:8021"
+    environment:
+      OPENCHS_DATABASE: openchs
+      OPENCHS_DATABASE_HOST: db
+      OPENCHS_DATABASE_PORT: 5432
+      OPENCHS_DATABASE_USER: openchs
+      OPENCHS_DATABASE_PASSWORD: password
+      AVNI_IDP_TYPE: none
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: ghcr.io/sakshi-75/avni-webapp/avni-frontend:latest
+    container_name: avni-frontend
+    ports:
+      - "6010:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
